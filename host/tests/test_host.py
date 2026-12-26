@@ -122,8 +122,10 @@ class Settings(TempHome):
         self.assertEqual(legacy["siteInstances"], {"searxng": ["searxng.home.internal"]})
         self.assertNotIn("searxngInstances", legacy)
 
-        fresh = settings.normalise({"siteInstances": {"homepage": ["homepage.home.internal"], "evil": ["x"]}})
-        self.assertEqual(fresh["siteInstances"], {"homepage": ["homepage.home.internal"]})
+        fresh = settings.normalise({"siteInstances": {"homepage": ["homepage.home.internal"],
+                                                       "glance": ["glance.home.internal"], "evil": ["x"]}})
+        self.assertEqual(fresh["siteInstances"], {"homepage": ["homepage.home.internal"],
+                                                  "glance": ["glance.home.internal"]})
 
         # The new shape wins once it has been written.
         both = settings.normalise({"searxngInstances": ["old.example"],

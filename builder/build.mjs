@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { SLOTS, buildSlots } from './palette.mjs';
 import { solveFilter } from './filter-solver.mjs';
 import { splitCompiled, parseSourceBlocks, sourceIsStatic } from './split.mjs';
+import { buildLocalStyles } from './local-styles.mjs';
 
 const BUILDER_VERSION = 2;
 const KEEP_GENERATIONS = 3;
@@ -368,6 +369,8 @@ async function main() {
   const slots = buildSlots(palette.roles, palette.dank16, mode);
   const filters = solveFilters(args.out, slots);
   const sourceId = typeof palette.source?.id === 'string' ? palette.source.id : null;
+  const localStyles = buildLocalStyles(palette, mode)
+    .filter(style => !args.only || args.only.has(style.id));
 
   const bundleText = fs.readFileSync(path.join(args.bundle, 'import.json'), 'utf8');
   const stdText = fs.readFileSync(path.join(args.bundle, 'std-v1.less'), 'utf8');
@@ -378,6 +381,7 @@ async function main() {
   const paletteHash = sha256(JSON.stringify({
     slots, filters, mode, overrides,
     bundle: sha256(bundleText), std: sha256(stdText), less: lessVersion, builder: BUILDER_VERSION,
+    local: sha256(JSON.stringify(localStyles)),
     only: args.only ? [...args.only].sort() : null,
   }));
   if (!args.force) {
@@ -475,6 +479,21 @@ async function main() {
     });
   }
 
+  let localCount = 0;
+  for (const style of localStyles) {
+    // If Catppuccin ever ships a style with this id, its version wins.
+    if (published.some(s => s.id === style.id)) continue;
+    localCount++;
+    const blocks = style.blocks.map((block, i) => {
+      const hash = blockHash(paletteHash, style.id, i);
+      const bytesInBlock = Buffer.byteLength(block.css);
+      fs.writeFileSync(path.join(blocksDir, `${hash}.css`), block.css);
+      bytes += bytesInBlock;
+      return { hash, bytes: bytesInBlock, matchers: block.matchers };
+    });
+    published.push({ id: style.id, name: style.name, blocks });
+  }
+
   if (!published.length) {
     fs.rmSync(tmpDir, { recursive: true, force: true });
     log(`no style compiled; keeping the previous generation. First failure: ${failed[0]?.id}: ${failed[0]?.error}`);
@@ -495,7 +514,7 @@ async function main() {
     palette: slots,
     source: { bundleSha256: sha256(bundleText), less: lessVersion, builder: BUILDER_VERSION },
     stats: {
-      total: entries.length,
+      total: entries.length + localCount,
       ok: published.length,
       failed,
       warnings,
@@ -516,7 +535,7 @@ async function main() {
   fs.renameSync(tmpLink, link);
   prune(args.out, gen);
 
-  log(`published gen-${gen}: ${published.length}/${entries.length} styles ` +
+  log(`published gen-${gen}: ${published.length}/${entries.length + localCount} styles ` +
     `(${published.length - lazyCount} compiled, ${lazyCount} on demand), ${failed.length} failed, ` +
     `${(bytes / 1048576).toFixed(1)} MiB, ${index.stats.ms} ms (${sourceId ?? 'palette'}, ${mode}, accent ${slots.mauve})`);
   for (const f of failed) log(`  failed ${f.id}: ${f.error}`);

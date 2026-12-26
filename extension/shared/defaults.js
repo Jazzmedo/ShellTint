@@ -25,6 +25,7 @@ globalThis.browser ??= globalThis.chrome;
     const SELF_HOSTED_SITES = [
         { id: 'searxng', label: 'SearXNG', placeholder: 'searxng.home.internal' },
         { id: 'homepage', label: 'Homepage', placeholder: 'homepage.home.internal' },
+        { id: 'glance', label: 'Glance', placeholder: 'glance.home.internal' },
         { id: 'boringproxy', label: 'boringproxy', placeholder: 'boringproxy.home.internal' },
         { id: 'openmediavault', label: 'OpenMediaVault', placeholder: 'openmediavault.home.internal' },
     ];

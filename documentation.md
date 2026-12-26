@@ -145,12 +145,13 @@ A paused site covers its subdomains: pausing `youtube.com` also pauses `m.youtub
 
 ### Self-hosted sites
 
-Four Catppuccin styles are written for software you host yourself, so upstream names a placeholder address (`homepage.example.com`). Put your own address under **Websites → Self-hosted sites** and the style starts applying:
+Five styles ship for software you host yourself. Each uses a placeholder address (`homepage.example.com`), so put your own address under **Websites → Self-hosted sites** and the style starts applying:
 
 | Style | Notes |
 | --- | --- |
 | SearXNG | |
 | Homepage | Already matches any host starting `homepage.`, e.g. `homepage.home.internal`. |
+| Glance | Built into ShellTint, not from Catppuccin's bundle. Add your Glance address (e.g. `glance.home.internal`). |
 | boringproxy | |
 | OpenMediaVault | |
 

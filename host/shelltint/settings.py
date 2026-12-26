@@ -25,7 +25,7 @@ DEFAULTS = {
 }
 ENUMS = {"paletteSource": SOURCES, "mode": ("follow", "dark", "light"), "toolbarStyle": ("tonal", "vivid")}
 # Styles upstream ships with a placeholder domain, because the site is self-hosted.
-SITE_IDS = ("searxng", "homepage", "boringproxy", "openmediavault")
+SITE_IDS = ("searxng", "homepage", "glance", "boringproxy", "openmediavault")
 BOOLEANS = ("toolbarTheming", "websiteStyling", "autoCheckUpdates")
 # Settings that change which colours are resolved.
 PALETTE_KEYS = ("paletteSource", "customPalettePath", "mode")
