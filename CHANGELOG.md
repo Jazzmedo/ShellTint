@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 — 2026-12-26
 
 - The browser step of `shelltint.sh` is now a full-screen checklist in the Dusk palette — arrow keys or j/k to move, space to tick, `a` for all/none, enter to confirm, `q` to cancel — followed by a "here is what will happen" plan and a Y/n question, like the fedora-nothing installer. Falls back to the numbered prompt on dumb terminals and in scripts. Also fixed there: a Firefox-family profile folder holding nothing but a native-messaging manifest counted as "in use", so a browser you had removed came back pre-ticked.
 - Fixed: the installer no longer creates `~/.zen`, `~/.floorp`, `~/.waterfox` or `~/.librewolf` for a Firefox-family browser it can't find data for. Zen (1.18.6b and later) keeps its profile in `~/.config/zen` but prefers `~/.zen` when that exists, so the folder the installer made hid the whole profile and Zen opened empty. Zen's `~/.config/zen` is now recognised, the helper is registered in `~/.mozilla/native-messaging-hosts` instead, a leftover folder holding only ShellTint's manifest is removed on install, and `--uninstall` no longer leaves empty folders behind.
